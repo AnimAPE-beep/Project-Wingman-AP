@@ -28,6 +28,7 @@ function Resolve-ProjectSicario {
     }
 
     $candidates = @(
+        "C:\Users\cwitt\Downloads\PSM - Project Sicario Merger-270-0-2-0-1631285656\ProjectSicario.exe",
         (Join-Path $PSScriptRoot "project-sicario\ProjectSicario.exe"),
         (Join-Path $PSScriptRoot "ProjectSicario.exe")
     )
@@ -43,7 +44,7 @@ function Resolve-ProjectSicario {
         return $command.Source
     }
 
-    throw "Project Sicario was not found. Run tools\setup_project_sicario.ps1 first."
+    throw "Project Sicario was not found. Pass -ProjectSicarioExe or run tools\setup_project_sicario.ps1."
 }
 
 function Resolve-GameInstall {
@@ -75,6 +76,7 @@ function Resolve-GameInstall {
 }
 
 $projectSicarioExe = Resolve-ProjectSicario $ProjectSicarioExe
+Write-Host "Using Project Sicario: $projectSicarioExe"
 $resolvedPreset = Resolve-Path $PresetPath -ErrorAction Stop
 if ($resolvedPreset.Path -notlike "*.dtp") {
     throw "The preset must be a Project Sicario .dtp file."
@@ -87,11 +89,10 @@ try {
     New-Item -ItemType Directory -Path $presetDirectory | Out-Null
     Copy-Item -LiteralPath $resolvedPreset.Path -Destination $presetDirectory
 
-    $arguments = @("build", "--run", "--non-interactive")
+    $arguments = @("build", $presetDirectory, "--run", "--non-interactive")
     if ($gameInstall) {
         $arguments += @("--installPath", $gameInstall)
     }
-    $arguments += $presetDirectory
 
     Write-Host "Building the DTP preset and launching Project Wingman..."
     & $projectSicarioExe @arguments

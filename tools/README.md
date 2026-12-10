@@ -8,7 +8,24 @@ Project Wingman process, inspect game memory, or communicate with an
 Archipelago server. The bridge invokes Project Sicario's `build --run`
 command, which merges the preset and launches the game.
 
-## Setup
+## Use the supplied Project Sicario executable
+
+The bridge prefers the local executable at:
+
+```text
+C:\Users\cwitt\Downloads\PSM - Project Sicario Merger-270-0-2-0-1631285656\ProjectSicario.exe
+```
+
+No setup command is required when that file exists. Run:
+
+```cmd
+tools\ProjectWingmanAPBridge.cmd ^
+  -PresetPath "C:\path\to\pw-randomizer.dtp"
+```
+
+The bridge will use the supplied executable automatically.
+
+## Download Project Sicario instead
 
 Run:
 
@@ -19,13 +36,13 @@ powershell -ExecutionPolicy Bypass -File tools\setup_project_sicario.ps1
 This downloads the Windows Project Sicario merger release into
 `tools\project-sicario`.
 
-## Run
+## Run with another executable
 
 ```cmd
 tools\ProjectWingmanAPBridge.cmd -PresetPath "C:\path\to\pw-randomizer.dtp"
 ```
 
-To specify the game install or an existing Project Sicario executable:
+To specify the game install or another existing Project Sicario executable:
 
 ```cmd
 tools\ProjectWingmanAPBridge.cmd ^
