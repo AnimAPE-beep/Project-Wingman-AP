@@ -1,22 +1,16 @@
-# Project Wingman Archipelago check client
+# Project Wingman Archipelago client
 
-This client watches a Project Wingman campaign save file and sends mission
-completion checks to an Archipelago server.
+`ProjectWingmanAP.exe` is a standalone Windows client. It does not require
+Python, pip, or a separate .NET runtime.
 
-It does not attach to or inspect the Project Wingman process. It reads the
-UE4 GVAS save file's `UnlockVars` array, maps mission tokens to AP location
-IDs, and sends `LocationChecks` packets.
-
-## Install
-
-```powershell
-powershell -ExecutionPolicy Bypass -File client\setup.ps1
-```
+The client watches a Project Wingman campaign save file, sends mission
+completion checks, receives mission-access items, and writes those unlocks
+to the save's `UnlockVars` array.
 
 ## Run
 
 ```cmd
-client\ProjectWingmanClient.cmd ^
+client\ProjectWingmanAP.cmd ^
   --server "archipelago://Player:password@host:38281" ^
   --save-path "C:\path\to\Campaign NG+ 0%.sav"
 ```
@@ -27,14 +21,11 @@ directory.
 
 The client:
 
-- Parses Project Wingman GVAS save files with `pygvas`.
 - Sends mission checks for `mission_01` through `mission_22`.
-- Receives mission-access items and adds their mission unlock tokens to the
-  save file.
+- Receives mission-access items and updates the GVAS save.
 - Reconnects automatically.
 - Keeps local state in `%USERPROFILE%\.project-wingman-ap\client-state.json`.
-- Sends `StatusUpdate` with goal status after `mission_22` is detected.
+- Sends goal status after `mission_22` is detected.
 
-This adapter does not communicate through Project Sicario. Received items
-change the save file, but the game must reload that save before the unlock
-becomes active.
+This adapter does not attach to or inspect the running game process. The game
+must reload the modified save before a received unlock becomes active.

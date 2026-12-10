@@ -6,30 +6,22 @@ This repository contains:
   Archipelago world source.
 - [`apworld/project_wingman.apworld`](apworld/project_wingman.apworld):
   packaged AP world.
-- [`client`](client): save-file-backed Archipelago client that sends Project
-  Wingman mission completion checks.
+- [`client`](client): standalone Windows Archipelago client that sends
+mission checks and receives mission-access items.
 - [`tools`](tools): Project Sicario setup and DTP merge/launch bridge.
 
-## Check client
-
-Install Python dependencies:
+## Run the client
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File client\setup.ps1
-```
-
-Run the client:
-
-```cmd
-client\ProjectWingmanClient.cmd ^
+client\ProjectWingmanAP.cmd ^
   --server "archipelago://Player:password@host:38281" ^
   --save-path "C:\path\to\Campaign NG+ 0%.sav"
 ```
 
-The client reads the UE4 GVAS save file's `UnlockVars` array and sends mission
-completion locations to Archipelago. It also receives mission-access items
-and writes their unlock tokens to the save. It does not attach to or inspect
-the running Project Wingman process.
+The standalone client reads the UE4 GVAS save file's `UnlockVars` array,
+sends mission completion locations to Archipelago, receives mission-access
+items, and writes their unlock tokens to the save. It does not require Python
+or a separate .NET runtime.
 
 ## Project Sicario bridge
 
