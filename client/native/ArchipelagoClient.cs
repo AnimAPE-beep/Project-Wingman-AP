@@ -184,6 +184,16 @@ public sealed class ArchipelagoClient
 
     private async Task HandleConnectedAsync(JsonElement packet)
     {
+        if (packet.TryGetProperty("slot_data", out var slotData))
+        {
+            SeedFileWriter.Write(
+                options.SeedFilePath ?? Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+                    ".project-wingman-ap",
+                    "project_wingman_seed.json"),
+                slotData);
+        }
+
         serverMissingLocations = ReadIntSet(packet, "missing_locations");
         await SendAsync(new Dictionary<string, object?>
         {

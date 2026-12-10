@@ -25,3 +25,7 @@ The output is a single `ProjectWingmanAP.exe`.
 dotnet run --project .\client\native\tests\ProjectWingmanAP.Tests.csproj -- `
   "C:\path\to\Campaign NG+ 0%.sav"
 ```
+
+The client writes `project_wingman_seed.json` to
+`%USERPROFILE%\.project-wingman-ap` after it receives slot data. Use
+`--seed-file` to choose another path.

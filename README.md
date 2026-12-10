@@ -22,6 +22,7 @@ randomizer patch, but it does not communicate with Archipelago.
 - Archipelago 0.6.8 or newer
 - A copy of the standalone
   [Project Wingman Randomizer](https://github.com/FalconLuma/Project-Wingman-Randomizer)
+- Python 3 and Pillow for the standalone randomizer seed adapter
 - Internet access for the optional Project Sicario setup script
 
 The prebuilt `ProjectWingmanAP.exe` is self-contained. It does not require
@@ -80,10 +81,10 @@ Available mission-order choices are `normal` and `shuffled`.
 Available aircraft-unlock choices are `normal`, `mission`, and `randomized`.
 
 The AP world defines 21 campaign mission completion locations and mission
-access items. Its YAML options currently affect AP generation and slot data.
-The native client does not consume slot data, so these options do not
-automatically change the game. Use the standalone randomizer DTP for actual
-in-game randomization.
+access items. Its YAML options affect AP generation and are sent to the
+native client as slot data. The client writes those settings and the
+Archipelago seed to `project_wingman_seed.json`. The seed adapter uses that
+file to run the standalone randomizer with the same seed and options.
 
 ## 3. Generate and host the multiworld
 
@@ -104,18 +105,38 @@ The client server address uses:
 Replace `Player` with the YAML slot name and replace `localhost` with the
 server host.
 
-## 4. Create the Project Wingman DTP patch
+## 4. Create a synchronized Project Wingman DTP patch
 
 The AP world does not generate a Project Wingman `.dtp` file.
 
-1. Install the standalone Project Wingman Randomizer in the Project Wingman
-   install directory.
-2. Run the standalone randomizer and choose its settings.
-3. Generate the DTP patch, normally named `pw-randomizer.dtp`.
+1. Generate and host the Archipelago room.
+2. Connect the native client to the room so it receives slot data.
+3. Run the seed adapter with the standalone randomizer source.
 
-The standalone randomizer's settings control the actual aircraft, weapon,
-mission-order, and unlock randomization in Project Wingman. The AP world YAML
-settings and the standalone DTP settings are currently independent.
+The client writes this file after receiving slot data:
+
+```text
+%USERPROFILE%\.project-wingman-ap\project_wingman_seed.json
+```
+
+Run the adapter:
+
+```cmd
+tools\ProjectWingmanRandomizerSeedAdapter.cmd ^
+  --randomizer-source "C:\path\to\PWRandomizer.py" ^
+  --game-install "C:\Steam\steamapps\common\Project Wingman"
+```
+
+The adapter:
+
+- Reads the Archipelago seed and YAML options from the seed file.
+- Uses the same seed to produce the same shuffled mission order.
+- Applies the YAML settings to the standalone randomizer.
+- Writes `pw-randomizer.dtp` into the Project Wingman `~mods` directory.
+
+The adapter requires Python 3 and the standalone randomizer source
+dependencies, including Pillow. The client itself remains standalone and
+does not require Python.
 
 ## 5. Run [Project Sicario](https://github.com/agc93/project-sicario)
 
@@ -254,7 +275,7 @@ to make the unlock active.
 - The client only reads and writes the GVAS save file.
 - Received mission items are applied when the save is reloaded; they are not
   injected into live game memory.
-- The native client does not currently consume AP world slot data.
+- The seed adapter requires the standalone randomizer source and Python 3.
 - The AP world does not generate a DTP patch.
 - Project Sicario does not provide runtime Archipelago communication.
 - The client currently maps mission-access items only; it does not apply
@@ -320,6 +341,7 @@ Confirm that:
 - [Native client documentation](client/README.md)
 - [Native client source and build instructions](client/native/README.md)
 - [Project Sicario bridge documentation](tools/README.md)
+- [Standalone randomizer seed adapter](tools/ProjectWingmanRandomizerSeedAdapter.py)
 - [Project Wingman AP world source](apworld/project_wingman)
 - [Standalone Project Wingman Randomizer](https://github.com/FalconLuma/Project-Wingman-Randomizer)
 - [Project Sicario](https://github.com/agc93/project-sicario)

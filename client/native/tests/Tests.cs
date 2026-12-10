@@ -46,6 +46,7 @@ Assert(completed.Contains(1), "Read mission_01 completion");
 var tempDirectory = Directory.CreateTempSubdirectory("project-wingman-ap-tests");
 var testSave = Path.Combine(tempDirectory.FullName, "Campaign.sav");
 var statePath = Path.Combine(tempDirectory.FullName, "state.json");
+var seedPath = Path.Combine(tempDirectory.FullName, "project_wingman_seed.json");
 try
 {
     File.Copy(sourceSave, testSave);
@@ -58,7 +59,7 @@ try
     var existing = MissionSaveReader.ApplyMissionAccessItems(testSave, [2]);
     Assert(existing.Count == 0, "Do not duplicate mission_02 item");
 
-    await TestArchipelagoProtocol(testSave, statePath);
+    await TestArchipelagoProtocol(testSave, statePath, seedPath);
 }
 finally
 {
@@ -76,7 +77,10 @@ static void Assert(bool condition, string message)
     }
 }
 
-static async Task TestArchipelagoProtocol(string savePath, string statePath)
+static async Task TestArchipelagoProtocol(
+    string savePath,
+    string statePath,
+    string seedPath)
     {
         var listener = new HttpListener();
         var port = FindAvailablePort();
@@ -106,7 +110,31 @@ static async Task TestArchipelagoProtocol(string savePath, string statePath)
                 missing_locations = new[] { 1, 2 },
                 checked_locations = Array.Empty<int>(),
                 players = Array.Empty<object>(),
-                slot_info = new { }
+                slot_info = new { },
+                slot_data = new
+                {
+                    randomizer_seed = "123456789",
+                    mission_order = new[]
+                    {
+                        "C01_BlackFlag", "C02_Frontiers", "C03_Homestead",
+                        "C04_Uphill", "C05_Sirens", "C06_MachineOfTheMantle",
+                        "C07_EminentDomain", "C08_ClearSkies",
+                        "C09_SteppingStone", "C10_PillarsOfComm",
+                        "C11_ColdWar", "C13_MidnightLight", "C14_Valkyrie",
+                        "C15_OpenSeason", "C16_ConsequenceOf",
+                        "C16B_Unfortunate", "C17_NoRespite", "C18_Return",
+                        "C19_RedSea", "C20_Presidia", "C22_Kings"
+                    },
+                    mission_order_mode = 1,
+                    aircraft_unlock_mode = 2,
+                    include_unreleased_planes = true,
+                    randomize_aircraft_performance = true,
+                    randomize_loadouts = true,
+                    randomize_weapon_stats = true,
+                    randomize_options_per_slot = true,
+                    weapon_variants = 2,
+                    balanced_wingman_compatibility = true
+                }
             });
 
             await SendPacketAsync(socket, new
@@ -141,7 +169,8 @@ static async Task TestArchipelagoProtocol(string savePath, string statePath)
             savePath,
             statePath,
             TimeSpan.FromMilliseconds(100),
-            TimeSpan.FromMilliseconds(100));
+            TimeSpan.FromMilliseconds(100),
+            seedPath);
         options = options with
         {
             Address = options.Address with { Slot = "Test" }
@@ -164,6 +193,17 @@ static async Task TestArchipelagoProtocol(string savePath, string statePath)
 
         var roundTrip = MissionSaveReader.ReadCompletedMissionLocations(savePath);
         Assert(roundTrip.Contains(2), "Receive mission access item");
+
+        using var seedDocument = JsonDocument.Parse(File.ReadAllText(seedPath));
+        var seedRoot = seedDocument.RootElement;
+        Assert(seedRoot.GetProperty("seed").GetString() == "123456789",
+            "Write AP randomizer seed");
+        Assert(seedRoot.GetProperty("options")
+            .GetProperty("mission_order").GetString() == "shuffled",
+            "Write mission-order setting");
+        Assert(seedRoot.GetProperty("options")
+            .GetProperty("aircraft_unlock_mode").GetString() == "randomized",
+            "Write aircraft unlock setting");
 }
 
 static int FindAvailablePort()

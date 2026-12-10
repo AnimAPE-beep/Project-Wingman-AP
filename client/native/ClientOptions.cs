@@ -7,7 +7,8 @@ public sealed record ClientOptions(
     string SavePath,
     string StatePath,
     TimeSpan PollInterval,
-    TimeSpan ReconnectInterval)
+    TimeSpan ReconnectInterval,
+    string? SeedFilePath = null)
 {
     public static bool TryPrintHelp(string[] args)
     {
@@ -30,6 +31,7 @@ public sealed record ClientOptions(
               --save-path <file>       Project Wingman .sav file
               --save-dir <directory>   Directory to search for .sav files
               --state-file <file>      Local client state file
+              --seed-file <file>       AP seed/settings JSON file
               --poll-seconds <seconds> Save polling interval
               --reconnect-seconds <seconds>
                                        Reconnect delay
@@ -104,6 +106,12 @@ public sealed record ClientOptions(
                 Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
                 ".project-wingman-ap",
                 "client-state.json");
+        var seedFilePath = values.TryGetValue("seed-file", out var explicitSeedFile)
+            ? Path.GetFullPath(explicitSeedFile)
+            : Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+                ".project-wingman-ap",
+                "project_wingman_seed.json");
 
         var pollSeconds = ParsePositiveDouble(values.GetValueOrDefault("poll-seconds", "2"));
         var reconnectSeconds = ParsePositiveDouble(values.GetValueOrDefault("reconnect-seconds", "5"));
@@ -113,7 +121,8 @@ public sealed record ClientOptions(
             savePath,
             statePath,
             TimeSpan.FromSeconds(pollSeconds),
-            TimeSpan.FromSeconds(reconnectSeconds));
+            TimeSpan.FromSeconds(reconnectSeconds),
+            seedFilePath);
     }
 
     private static double ParsePositiveDouble(string value)

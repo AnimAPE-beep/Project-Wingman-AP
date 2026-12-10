@@ -43,6 +43,8 @@ The client:
 - Receives mission-access items and updates the GVAS save.
 - Reconnects automatically.
 - Keeps local state in `%USERPROFILE%\.project-wingman-ap\client-state.json`.
+- Writes AP seed/settings to
+  `%USERPROFILE%\.project-wingman-ap\project_wingman_seed.json`.
 - Sends goal status after `mission_22` is detected.
 
 This adapter does not attach to or inspect the running game process. The game

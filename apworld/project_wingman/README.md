@@ -20,7 +20,9 @@ items; it does not apply the generated DTP settings.
 The AP world registers a `Project Wingman Client` component in the
 Archipelago Launcher. The component extracts and launches the bundled
 standalone `ProjectWingmanAP.exe`. Clicking a Project Wingman slot on a room
-page can pass its `archipelago://` URI to the client.
+page can pass its `archipelago://` URI to the client. The client writes the
+room seed and YAML settings to `project_wingman_seed.json` for the standalone
+randomizer seed adapter.
 
 The repository's `tools\ProjectWingmanAPBridge.ps1` script invokes
 Project Sicario to merge a DTP preset and launch Project Wingman. This is

@@ -1,3 +1,4 @@
+import random
 from typing import Any, Mapping
 
 from BaseClasses import Region
@@ -30,9 +31,10 @@ class ProjectWingmanWorld(World):
 
     def generate_early(self) -> None:
         self.mission_order = list(MISSION_NAMES)
+        self.randomizer_seed = str(self.multiworld.seed)
         if self.options.mission_order.value == MissionOrder.option_shuffled:
             shuffled_missions = self.mission_order[1:]
-            self.random.shuffle(shuffled_missions)
+            random.Random(self.randomizer_seed).shuffle(shuffled_missions)
             self.mission_order[1:] = shuffled_missions
 
     def create_regions(self) -> None:
@@ -102,6 +104,7 @@ class ProjectWingmanWorld(World):
 
     def fill_slot_data(self) -> Mapping[str, Any]:
         return {
+            "randomizer_seed": self.randomizer_seed,
             "mission_order": self.mission_order,
             "mission_order_mode": self.options.mission_order.value,
             "aircraft_unlock_mode": self.options.aircraft_unlock_mode.value,
