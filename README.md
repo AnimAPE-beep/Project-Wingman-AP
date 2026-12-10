@@ -19,7 +19,7 @@ randomizer patch, but it does not communicate with Archipelago.
 
 - Windows x64
 - Project Wingman
-- Archipelago 0.6.9 or newer
+- Archipelago 0.6.8 or newer
 - A copy of the standalone
   [Project Wingman Randomizer](https://github.com/FalconLuma/Project-Wingman-Randomizer)
 - Internet access for the optional Project Sicario setup script

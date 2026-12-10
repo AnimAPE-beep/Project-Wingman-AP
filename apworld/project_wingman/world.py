@@ -18,7 +18,7 @@ class ProjectWingmanWorld(World):
     """Project Wingman campaign progression with Archipelago mission-access items."""
 
     game = "Project Wingman"
-    required_client_version = (0, 6, 9)
+    required_client_version = (0, 6, 8)
     origin_region_name = "Menu"
 
     options_dataclass = ProjectWingmanOptions

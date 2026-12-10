@@ -294,7 +294,7 @@ public sealed class ArchipelagoClient
             {
                 ["major"] = 0,
                 ["minor"] = 6,
-                ["build"] = 9,
+                ["build"] = 8,
                 ["class"] = "Version"
             },
             ["tags"] = new[] { "AP" },
