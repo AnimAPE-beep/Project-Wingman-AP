@@ -57,6 +57,11 @@ send mission checks or receive Archipelago items.
 
 # Standalone randomizer seed synchronization
 
+The preferred workflow is to let the AP world generate the DTP directly
+during Archipelago generation. The seed adapter below is a legacy
+compatibility tool for users who still want to run the standalone
+randomizer source.
+
 The AP client writes a seed/settings file after connecting to a room:
 
 ```text

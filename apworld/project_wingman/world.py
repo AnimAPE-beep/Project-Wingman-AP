@@ -10,6 +10,7 @@ from .Data import (
     MISSION_LOCATION_NAMES,
     MISSION_NAMES,
 )
+from .DTPGenerator import write_dtp
 from .Items import ProjectWingmanItem
 from .Locations import ProjectWingmanLocation
 from .Options import MissionOrder, ProjectWingmanOptions
@@ -126,3 +127,39 @@ class ProjectWingmanWorld(World):
                 self.options.balanced_wingman_compatibility.value
             ),
         }
+
+    def generate_output(self, output_directory: str) -> None:
+        options = {
+            "mission_order": "shuffled"
+            if self.options.mission_order.value == MissionOrder.option_shuffled
+            else "normal",
+            "aircraft_unlock_mode": {
+                0: "normal",
+                1: "mission",
+                2: "randomized",
+            }[self.options.aircraft_unlock_mode.value],
+            "include_unreleased_planes": bool(
+                self.options.include_unreleased_planes.value
+            ),
+            "randomize_aircraft_performance": bool(
+                self.options.randomize_aircraft_performance.value
+            ),
+            "randomize_loadouts": bool(self.options.randomize_loadouts.value),
+            "randomize_weapon_stats": bool(
+                self.options.randomize_weapon_stats.value
+            ),
+            "randomize_options_per_slot": bool(
+                self.options.randomize_options_per_slot.value
+            ),
+            "weapon_variants": self.options.weapon_variants.value,
+            "balanced_wingman_compatibility": bool(
+                self.options.balanced_wingman_compatibility.value
+            ),
+        }
+        write_dtp(
+            output_directory,
+            self.multiworld.get_out_file_name_base(self.player),
+            self.randomizer_seed,
+            self.mission_order,
+            options,
+        )
