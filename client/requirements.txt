@@ -1,0 +1,2 @@
+-e git+https://github.com/Ryzhara/pygvas.git@378908fa933d0a6ce8745d316dadd15be9af84e7#egg=pygvas
+websockets>=13,<16
