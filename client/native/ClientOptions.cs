@@ -57,6 +57,24 @@ public sealed record ClientOptions(
             values[key] = args[++index];
         }
 
+        if (args.Length == 0)
+        {
+            Console.WriteLine("Project Wingman Archipelago client");
+            Console.WriteLine();
+            values["server"] = Prompt(
+                "Archipelago server",
+                "archipelago://localhost:38281");
+            values["slot"] = Prompt("Slot name", null, required: true);
+            var enteredPassword = Prompt("Server password (leave blank if none)", null);
+            if (!string.IsNullOrWhiteSpace(enteredPassword))
+            {
+                values["password"] = enteredPassword;
+            }
+            values["save-path"] = Prompt(
+                "Project Wingman .sav path (leave blank to auto-find)",
+                null);
+        }
+
         var server = values.GetValueOrDefault("server", "archipelago://localhost:38281");
         var address = ArchipelagoAddress.Parse(server);
         if (values.TryGetValue("slot", out var slot))
@@ -68,14 +86,17 @@ public sealed record ClientOptions(
             address = address with { Password = password };
         }
 
-        if (string.IsNullOrWhiteSpace(address.Slot))
+        if (string.IsNullOrWhiteSpace(address.Slot)
+            && !values.ContainsKey("slot"))
         {
-            throw new ArgumentException("An Archipelago slot name is required via --slot or the server URL.");
+            values["slot"] = Prompt("Slot name", null, required: true);
+            address = address with { Slot = values["slot"] };
         }
 
         var savePath = values.TryGetValue("save-path", out var explicitSave)
-            ? Path.GetFullPath(explicitSave)
-            : MissionSaveReader.FindSaveFile(values.GetValueOrDefault("save-dir"));
+            && !string.IsNullOrWhiteSpace(explicitSave)
+                ? Path.GetFullPath(explicitSave)
+                : MissionSaveReader.FindSaveFile(values.GetValueOrDefault("save-dir"));
 
         var statePath = values.TryGetValue("state-file", out var explicitState)
             ? Path.GetFullPath(explicitState)
@@ -103,5 +124,36 @@ public sealed record ClientOptions(
             throw new ArgumentException($"Expected a positive number but found '{value}'.");
         }
         return result;
+    }
+
+    private static string Prompt(
+        string label,
+        string? defaultValue,
+        bool required = false)
+    {
+        var prompt = string.IsNullOrEmpty(defaultValue)
+            ? $"{label}: "
+            : $"{label} [{defaultValue}]: ";
+        while (true)
+        {
+            Console.Write(prompt);
+            var input = Console.ReadLine()?.Trim();
+            if (string.IsNullOrWhiteSpace(input))
+            {
+                if (!string.IsNullOrEmpty(defaultValue))
+                {
+                    return defaultValue;
+                }
+                if (!required)
+                {
+                    return string.Empty;
+                }
+            }
+            else
+            {
+                return input;
+            }
+            Console.WriteLine("A value is required.");
+        }
     }
 }

@@ -164,6 +164,13 @@ The save file is a UE4 GVAS `.sav` file, for example:
 Campaign NG+ 0%.sav
 ```
 
+You can start the client without arguments and enter the server, slot,
+optional password, and save path at the prompts:
+
+```cmd
+client\ProjectWingmanAP.cmd
+```
+
 For predictable operation, pass the save path explicitly:
 
 ```cmd

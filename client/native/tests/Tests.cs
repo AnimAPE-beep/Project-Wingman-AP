@@ -23,6 +23,23 @@ Assert(address.WebSocketUri == "ws://localhost:38281", "Archipelago address URI"
 Assert(address.Slot == "Player", "Archipelago address slot");
 Assert(address.Password == "secret", "Archipelago address password");
 
+var originalInput = Console.In;
+try
+{
+    Console.SetIn(new StringReader(
+        $"archipelago://localhost:38281{Environment.NewLine}" +
+        $"Test{Environment.NewLine}" +
+        $"{Environment.NewLine}" +
+        $"{sourceSave}{Environment.NewLine}"));
+    var interactive = ClientOptions.Parse([]);
+    Assert(interactive.Address.Slot == "Test", "Interactive slot prompt");
+    Assert(interactive.SavePath == sourceSave, "Interactive save prompt");
+}
+finally
+{
+    Console.SetIn(originalInput);
+}
+
 var completed = MissionSaveReader.ReadCompletedMissionLocations(sourceSave);
 Assert(completed.Contains(1), "Read mission_01 completion");
 

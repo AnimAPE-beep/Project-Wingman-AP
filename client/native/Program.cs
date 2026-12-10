@@ -5,19 +5,19 @@ if (ClientOptions.TryPrintHelp(args))
     return 0;
 }
 
-var options = ClientOptions.Parse(args);
-var cancellation = new CancellationTokenSource();
-Console.CancelKeyPress += (_, eventArgs) =>
-{
-    eventArgs.Cancel = true;
-    cancellation.Cancel();
-};
-
 try
 {
+    var options = ClientOptions.Parse(args);
+    var cancellation = new CancellationTokenSource();
+    Console.CancelKeyPress += (_, eventArgs) =>
+    {
+        eventArgs.Cancel = true;
+        cancellation.Cancel();
+    };
+
     await ArchipelagoClient.RunAsync(options, cancellation.Token);
 }
-catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
+catch (OperationCanceledException)
 {
 }
 catch (Exception error)

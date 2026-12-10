@@ -9,6 +9,19 @@ to the save's `UnlockVars` array.
 
 ## Run
 
+You can run the executable without arguments and enter the connection details
+at the prompts:
+
+```cmd
+client\ProjectWingmanAP.cmd
+```
+
+The prompts ask for the Archipelago server, slot name, optional server
+password, and Project Wingman save path. Press Enter at the save prompt to
+auto-find the save.
+
+For a command-line launch:
+
 ```cmd
 client\ProjectWingmanAP.cmd ^
   --server "archipelago://Player:password@host:38281" ^
