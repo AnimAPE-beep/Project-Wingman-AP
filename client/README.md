@@ -29,9 +29,12 @@ The client:
 
 - Parses Project Wingman GVAS save files with `pygvas`.
 - Sends mission checks for `mission_01` through `mission_22`.
+- Receives mission-access items and adds their mission unlock tokens to the
+  save file.
 - Reconnects automatically.
 - Keeps local state in `%USERPROFILE%\.project-wingman-ap\client-state.json`.
 - Sends `StatusUpdate` with goal status after `mission_22` is detected.
 
-This adapter only sends checks. It does not apply received mission-access
-items to the game save, and it does not communicate through Project Sicario.
+This adapter does not communicate through Project Sicario. Received items
+change the save file, but the game must reload that save before the unlock
+becomes active.

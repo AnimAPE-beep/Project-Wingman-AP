@@ -26,8 +26,9 @@ client\ProjectWingmanClient.cmd ^
   --save-path "C:\path\to\Campaign NG+ 0%.sav"
 ```
 
-The client reads the UE4 GVAS save file's `UnlockVars` array and sends
-mission completion locations to Archipelago. It does not attach to or inspect
+The client reads the UE4 GVAS save file's `UnlockVars` array and sends mission
+completion locations to Archipelago. It also receives mission-access items
+and writes their unlock tokens to the save. It does not attach to or inspect
 the running Project Wingman process.
 
 ## Project Sicario bridge

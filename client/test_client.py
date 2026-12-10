@@ -11,7 +11,10 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 import ProjectWingmanClient
 from ProjectWingmanClient import ProjectWingmanContext, parse_server_address
-from SaveReader import extract_mission_location_ids
+from SaveReader import (
+    ITEM_ID_TO_MISSION_TOKEN,
+    extract_mission_location_ids,
+)
 
 
 class ProjectWingmanClientTests(unittest.TestCase):
@@ -34,6 +37,11 @@ class ProjectWingmanClientTests(unittest.TestCase):
             parse_server_address("wss://example.com:1234"),
             ("wss://example.com:1234", "", None),
         )
+
+    def test_item_to_mission_mapping(self):
+        self.assertEqual(ITEM_ID_TO_MISSION_TOKEN[12], "mission_13")
+        self.assertEqual(ITEM_ID_TO_MISSION_TOKEN[16], "mission_16.2")
+        self.assertEqual(ITEM_ID_TO_MISSION_TOKEN[21], "mission_22")
 
 
 class ProjectWingmanProtocolTests(unittest.IsolatedAsyncioTestCase):
@@ -61,6 +69,17 @@ class ProjectWingmanProtocolTests(unittest.IsolatedAsyncioTestCase):
                     ]
                 )
             )
+            await websocket.send(
+                json.dumps(
+                    [
+                        {
+                            "cmd": "ReceivedItems",
+                            "index": 0,
+                            "items": [[2, 0, 0, 0]],
+                        }
+                    ]
+                )
+            )
             while True:
                 packet = json.loads(await websocket.recv())[0]
                 seen_commands.append(packet["cmd"])
@@ -68,7 +87,12 @@ class ProjectWingmanProtocolTests(unittest.IsolatedAsyncioTestCase):
                     break
 
         original_reader = ProjectWingmanClient.read_completed_missions
+        original_apply = ProjectWingmanClient.apply_mission_access_items
         ProjectWingmanClient.read_completed_missions = lambda _: {1}
+        applied_items = []
+        ProjectWingmanClient.apply_mission_access_items = (
+            lambda _, item_ids: applied_items.extend(item_ids)
+        )
         server = await websockets.serve(handler, "127.0.0.1", 0)
         port = server.sockets[0].getsockname()[1]
 
@@ -86,11 +110,13 @@ class ProjectWingmanProtocolTests(unittest.IsolatedAsyncioTestCase):
                 await asyncio.wait_for(context.run_once(), timeout=5)
         finally:
             ProjectWingmanClient.read_completed_missions = original_reader
+            ProjectWingmanClient.apply_mission_access_items = original_apply
             server.close()
             await server.wait_closed()
 
         self.assertIn("Connect", seen_commands)
         self.assertIn("LocationChecks", seen_commands)
+        self.assertEqual(applied_items, [2])
 
 
 if __name__ == "__main__":

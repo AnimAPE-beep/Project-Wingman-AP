@@ -16,7 +16,7 @@ import websockets
 from pygvas.error import DeserializeError
 from pydantic import ValidationError
 
-from SaveReader import read_completed_missions
+from SaveReader import apply_mission_access_items, read_completed_missions
 
 
 LOGGER = logging.getLogger("ProjectWingmanAP")
@@ -121,6 +121,10 @@ class ProjectWingmanContext:
         self.client_uuid = str(self.state.get("uuid") or uuid.uuid4())
         self.state["uuid"] = self.client_uuid
         self.sent_locations = set(self.state.get("locations_checked", []))
+        self.received_items: list[int] = list(
+            self.state.get("items_received", [])
+        )
+        self.pending_received_items: list[int] = []
         self.server_seed_name: str | None = None
         self.server_missing_locations: set[int] = set()
         self.finished_game = False
@@ -141,7 +145,7 @@ class ProjectWingmanContext:
                 "name": self.slot,
                 "version": AP_VERSION,
                 "tags": ["AP"],
-                "items_handling": 0,
+                "items_handling": 0b111,
                 "uuid": self.client_uuid,
                 "game": "Project Wingman",
                 "slot_data": True,
@@ -165,7 +169,9 @@ class ProjectWingmanContext:
             if self.state.get("seed_name") != self.server_seed_name:
                 self.state["seed_name"] = self.server_seed_name
                 self.state["locations_checked"] = []
+                self.state["items_received"] = []
                 self.sent_locations.clear()
+                self.received_items = []
                 save_state(self.state_path, self.state)
 
         elif command == "Connected":
@@ -173,6 +179,20 @@ class ProjectWingmanContext:
             self.server_missing_locations = missing
             await self.send({"cmd": "StatusUpdate", "status": CLIENT_STATUS_PLAYING})
             await self.send_detected_locations()
+
+        elif command == "ReceivedItems":
+            start_index = packet.get("index")
+            items = packet.get("items", [])
+            if start_index == 0:
+                self.received_items = []
+            elif start_index != len(self.received_items):
+                await self.send({"cmd": "Sync"})
+                return
+
+            item_ids = [item[0] for item in items if isinstance(item, list)]
+            self.received_items.extend(item_ids)
+            self.pending_received_items.extend(item_ids)
+            await self.apply_pending_received_items()
 
         elif command == "ConnectionRefused":
             errors = packet.get("errors", [])
@@ -183,11 +203,28 @@ class ProjectWingmanContext:
             if text:
                 LOGGER.info(text)
 
-        elif command == "ReceivedItems":
-            LOGGER.info(
-                "Received %s item(s); item application is not implemented.",
-                len(packet.get("items", [])),
+    async def apply_pending_received_items(self) -> None:
+        if not self.pending_received_items:
+            return
+
+        try:
+            apply_mission_access_items(
+                self.save_path, self.pending_received_items
             )
+        except (
+            OSError,
+            ValueError,
+            AssertionError,
+            KeyError,
+            DeserializeError,
+            ValidationError,
+        ) as error:
+            LOGGER.warning("Could not apply received items to save: %s", error)
+            return
+
+        self.state["items_received"] = self.received_items
+        save_state(self.state_path, self.state)
+        self.pending_received_items.clear()
 
     async def send_detected_locations(self) -> None:
         detected = read_completed_missions(self.save_path)
@@ -219,6 +256,7 @@ class ProjectWingmanContext:
         while not self.stop_event.is_set():
             try:
                 await self.send_detected_locations()
+                await self.apply_pending_received_items()
             except (
                 OSError,
                 ValueError,
