@@ -71,6 +71,11 @@ tools\ProjectWingmanRandomizerSeedAdapter.cmd ^
   --game-install "C:\Steam\steamapps\common\Project Wingman"
 ```
 
+You can also double-click `ProjectWingmanRandomizerSeedAdapter.cmd` with no
+arguments. It opens a command shell, prompts for the seed file, randomizer
+source, and Project Wingman install directory, and remains open after the
+adapter finishes so you can inspect output or enter commands.
+
 The adapter requires Python 3 and the standalone randomizer's Pillow
 dependency.
 

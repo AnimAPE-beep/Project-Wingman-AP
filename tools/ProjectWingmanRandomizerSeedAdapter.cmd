@@ -1,2 +1,2 @@
 @echo off
-py -3 "%~dp0ProjectWingmanRandomizerSeedAdapter.py" %*
+cmd /k py -3 "%~dp0ProjectWingmanRandomizerSeedAdapter.py" %*

@@ -127,6 +127,10 @@ tools\ProjectWingmanRandomizerSeedAdapter.cmd ^
   --game-install "C:\Steam\steamapps\common\Project Wingman"
 ```
 
+You can also double-click `ProjectWingmanRandomizerSeedAdapter.cmd` with no
+arguments. It opens an interactive command shell and prompts for the seed
+file, randomizer source, and Project Wingman install directory.
+
 The adapter:
 
 - Reads the Archipelago seed and YAML options from the seed file.

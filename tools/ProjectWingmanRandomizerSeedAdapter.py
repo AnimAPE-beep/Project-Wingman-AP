@@ -4,6 +4,7 @@ import argparse
 import importlib.util
 import json
 import os
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -217,8 +218,46 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def prompt_path(label: str, default: str | None = None) -> str:
+    prompt = f"{label}: "
+    if default:
+        prompt = f"{label} [{default}]: "
+    while True:
+        print(prompt, end="", flush=True)
+        value = input().strip()
+        if value:
+            return value
+        if default:
+            return default
+        print("A value is required.")
+
+
+def parse_interactive_args() -> argparse.Namespace:
+    print("Project Wingman randomizer seed adapter")
+    print()
+    seed_file = prompt_path(
+        "Seed file",
+        str(
+            Path.home()
+            / ".project-wingman-ap"
+            / "project_wingman_seed.json"
+        ),
+    )
+    randomizer_source = prompt_path("PWRandomizer.py source")
+    game_install = prompt_path("Project Wingman install directory")
+    return argparse.Namespace(
+        seed_file=seed_file,
+        randomizer_source=randomizer_source,
+        game_install=game_install,
+    )
+
+
 def main() -> int:
-    args = build_parser().parse_args()
+    args = (
+        parse_interactive_args()
+        if len(sys.argv) == 1
+        else build_parser().parse_args()
+    )
     seed_payload = load_seed_file(Path(args.seed_file).resolve())
     randomizer_source = find_randomizer_source(args.randomizer_source)
     game_install = find_game_install(args.game_install)
