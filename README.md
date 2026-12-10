@@ -110,10 +110,10 @@ The standalone randomizer's settings control the actual aircraft, weapon,
 mission-order, and unlock randomization in Project Wingman. The AP world YAML
 settings and the standalone DTP settings are currently independent.
 
-## 5. Install and run Project Sicario
+## 5. Install and run [Project Sicario](https://github.com/agc93/project-sicario)
 
-The repository includes a bridge that downloads the Windows Project Sicario
-merger release:
+The repository includes a bridge that downloads the Windows
+[Project Sicario](https://github.com/agc93/project-sicario) merger release:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools\setup_project_sicario.ps1
