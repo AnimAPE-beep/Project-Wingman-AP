@@ -16,3 +16,8 @@ The standalone randomizer emits a Project Sicario DTP patch. This AP world
 does not patch the game or connect to an Archipelago server. A separate
 Project Wingman client/mod adapter is required to send mission checks,
 receive mission-access items, and apply the generated DTP settings.
+
+The repository's `tools\ProjectWingmanAPBridge.ps1` script invokes
+Project Sicario to merge a DTP preset and launch Project Wingman. This is
+not process attachment: Project Sicario is a file-merging and game-launch
+tool, and it does not provide runtime Archipelago communication.
