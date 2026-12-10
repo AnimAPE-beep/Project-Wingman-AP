@@ -13,9 +13,14 @@ It provides:
   Wingman compatibility.
 
 The standalone randomizer emits a Project Sicario DTP patch. This AP world
-does not patch the game or connect to an Archipelago server. A separate
-Project Wingman client/mod adapter is required to send mission checks,
-receive mission-access items, and apply the generated DTP settings.
+does not patch the game or connect to an Archipelago server. The bundled
+Project Wingman Client sends mission checks and receives mission-access
+items; it does not apply the generated DTP settings.
+
+The AP world registers a `Project Wingman Client` component in the
+Archipelago Launcher. The component extracts and launches the bundled
+standalone `ProjectWingmanAP.exe`. Clicking a Project Wingman slot on a room
+page can pass its `archipelago://` URI to the client.
 
 The repository's `tools\ProjectWingmanAPBridge.ps1` script invokes
 Project Sicario to merge a DTP preset and launch Project Wingman. This is

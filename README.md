@@ -39,6 +39,13 @@ In the Archipelago Launcher:
 2. Select `project_wingman.apworld`.
 3. Restart the Launcher if prompted.
 
+The Launcher will now show a **Project Wingman Client** component. Open it
+from the Launcher instead of running `ProjectWingmanAP.exe` from a command
+prompt.
+
+When a Project Wingman slot is opened from a room page, the Launcher can also
+pass the `archipelago://` URI to the Project Wingman Client component.
+
 Alternatively, copy the `.apworld` file into the Archipelago install's
 `custom_worlds` directory.
 
@@ -170,6 +177,10 @@ optional password, and save path at the prompts:
 ```cmd
 client\ProjectWingmanAP.cmd
 ```
+
+The Launcher component opens the same client. It extracts the bundled
+`ProjectWingmanAP.exe` from the installed AP world and starts it in a separate
+console window.
 
 For predictable operation, pass the save path explicitly:
 

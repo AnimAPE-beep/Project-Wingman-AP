@@ -9,6 +9,11 @@ to the save's `UnlockVars` array.
 
 ## Run
 
+The client is also available from the Archipelago Launcher after installing
+the Project Wingman AP world. Open **Project Wingman Client** from the
+Launcher. A Project Wingman room slot can also launch it through an
+`archipelago://` URI.
+
 You can run the executable without arguments and enter the connection details
 at the prompts:
 
